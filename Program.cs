@@ -1,73 +1,57 @@
-﻿var enrollment =
-    new EnrollmentRecord(
-        "STU-001",
-        "CS-401",
-        DateTime.UtcNow);
+﻿var service = new EnrollmentService();
 
-Console.WriteLine(enrollment);
-
-var corrected =
-    enrollment with { CourseCode = "CS-402" };
-
-Console.WriteLine(corrected);
-
-var duplicate =
-    new EnrollmentRecord(
-        "STU-001",
-        "CS-401",
-        enrollment.EnrolledAt);
-
-Console.WriteLine($"Same data? {enrollment == duplicate}");
-
-var course =
-    new Course
-    {
-        Code = "CS-401",
-        Title = "Advanced C#",
-        Capacity = 30
-    };
-
-Console.WriteLine(
-    $"Course: {course.Title} (Capacity: {course.Capacity})");
-
-var student =
-    new Student
-    {
-        Id = "S1",
-        Name = "Abeba",
-        Age = 20,
-        GPA = 3.8m
-    };
-
-Console.WriteLine(
-    $"Student: {student.Name}, GPA: {student.GPA}");
-
-void PrintGradeReport(IEnumerable<IGradable> assessments)
+// Valid registration
+var validStudent = new Student
 {
-    Console.WriteLine("--- Grade Report ---");
+    Id = "S1",
+    Name = "Abeba",
+    Age = 20,
+    GPA = 3.8m
+};
 
-    foreach (var item in assessments)
-    {
-        Console.WriteLine(
-            $"{item.Title}: {item.CalculateGrade():F2}%");
-    }
+var validCourse = new Course
+{
+    Code = "CS-401",
+    Title = "Advanced C#",
+    Capacity = 30
+};
+
+var result = service.ProcessRegistration(
+    validStudent,
+    validCourse);
+
+Console.WriteLine(
+    $"Enrolled: {result.StudentId} in {result.CourseCode}");
+
+
+// Null Student Test
+try
+{
+    service.ProcessRegistration(null, validCourse);
+}
+catch (ArgumentNullException ex)
+{
+    Console.WriteLine($"Guard caught: {ex.ParamName}");
 }
 
-IGradable[] cohortAssessments =
-[
-    new Quiz
-    {
-        Title = "C# Basics",
-        CorrectAnswers = 18,
-        TotalQuestions = 20
-    },
 
-    new LabAssignment
-    {
-        Title = "Registration API",
-        FunctionalityScore = 90m,
-        CodeQualityScore = 85m
-    }
-];
+// Full Course Test
+var fullCourse = new Course
+{
+    Code = "CS-402",
+    Title = "Full Course",
+    Capacity = 1
+};
 
-PrintGradeReport(cohortAssessments);
+fullCourse.EnrolledCount = 1;
+
+try
+{
+    service.ProcessRegistration(
+        validStudent,
+        fullCourse);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"Business rule: {ex.Message}");
+}
